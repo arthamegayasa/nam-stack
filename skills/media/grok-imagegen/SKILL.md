@@ -1,77 +1,75 @@
 ---
 name: grok-imagegen
-description: Generate or edit images with xAI Grok Imagine, the default image route on this machine. Use whenever the user asks to generate, draw, render, or mock up a new image, or to edit, restyle, or derive variants from an existing one (illustration, sprite, icon, thumbnail, poster mockup, reference picture), or says "gambar", "bikin gambar", "generate image", or "imagegen". Also routes image requests that name OpenAI, OpenRouter, or GPT Image.
+description: Generate or edit images with xAI Grok Imagine only when the user explicitly selects Grok for the image task ("pakai Grok Imagine", "edit dengan Grok", "Grok Imagen") or approves it as a fallback.
 ---
 
-# Grok Imagegen
+# Grok Imagine
 
-Every image goes through xAI Grok Imagine: `image_gen` creates from text, `image_edit` transforms reference images (likeness, style transfer, variants). Only Grok carries these tools, so the route depends on which agent you are.
+## Choose the provider
 
-## Pick the route
+Use built-in OpenAI ImageGen (`imagegen`) by default, including generic image requests, GPT Image, and poster artwork. If unavailable, report it and ask before switching. Direct OpenAI API billing (`openai-imagegen`) and OpenRouter credits (`openrouter-imagegen`) each require an explicit choice or approval.
 
-| You are | Route |
-|---|---|
-| Grok (any harness) | Call `image_gen` / `image_edit` yourself and follow **Worker rules**. |
-| Claude Code or Codex with T3 Code tools | **Delegate in T3** to a Grok child agent. |
-| Any agent with a shell and no T3 tools | **Delegate headless** to the Grok CLI. |
+Continue below only for a Grok image request. A mention in a question, a negation, or a reference from another skill does not select Grok. For a poster, keep the prompt from `paper-poster-imagegen`.
 
-A child agent returns the files to you for inspection and integration. Open a new top-level thread only when the user asks for a separate image session.
+## Find a Grok route
+
+1. In a Grok session, check for the actual xAI tool. Use `image_gen` for a new image and `image_edit` for edits or variants. Check the provider as well as the tool name. Follow **Worker rules**.
+2. In T3 Code without the native Grok tool, use **Delegate in T3**. If no eligible provider is available, stop and report the limitation. Never bypass T3 by launching a CLI or assuming another provider with a Grok model has Imagine tools.
+3. Outside T3, use **Delegate headless** only where the harness permits it.
+
+If the requested model, tool, sign-in, or quota is unavailable, report the specific blocker and any completed files. Wait for the user's choice before changing models, providers, or billing routes.
 
 ## Write the brief
 
-The Grok worker sees only the brief, so it carries everything:
+Give the worker a self-contained brief. Include the following details and the reference checks from **Worker rules**, even if the worker cannot load this skill.
 
-- Destination: absolute folder plus exact filenames.
-- Per image: subject, composition, style, palette, aspect ratio (`1:1`, `16:9`, `9:16`, `3:2`, `2:3`, ...), and any text that must appear, quoted exactly; otherwise "no lettering".
-- References: absolute paths of images for `image_edit` (style anchor, character sheet, the attempt being corrected).
-- Series: one anchor image first, then every variant derived from it with `image_edit`, so the style holds.
-- Background: Imagine returns opaque JPEG; ask for a flat `#FF00FF` chroma-key background when the subject will be cut out later.
-- Scope: the worker produces and copies image files only; code, git, and other files stay untouched.
-- Report: the final message lists each file as `absolute path | tool | prompt | references`, plus the total `image_gen` and `image_edit` call count.
+- Explicit selection of xAI Grok Imagine, absolute destination folder and exact filenames.
+- Confirm the required xAI tools before starting. If any are missing, stop and report the gap. Never replace an edit with a new generation or switch providers.
+- Subject, composition, style, palette, aspect ratio and exact lettering for each image, or "no lettering".
+- Absolute paths of existing references. Use the supplied anchor for a series. Generate an anchor only for a new series without one. If a supplied reference is missing or unreadable, stop and report it. Wait for a verified reference before starting any dependent edits.
+- Desired file format. For a later cutout from opaque JPEG, request a flat `#FF00FF` background.
+- Scope limited to the requested images. Leave code, git and unrelated files untouched.
+- Report each file as `absolute path | tool | prompt | references` and give total call counts by tool, including failures.
 
-Batch a whole coherent set into one brief. Each worker spawn costs Grok model tokens on top of the Imagine calls, so one worker for twelve sprites beats twelve workers. Run parallel workers only across unrelated sets.
+Keep a related set in one brief. Only parallelize independent work.
 
 ## Delegate in T3
 
-Call `delegate_task` with:
+Check `orchestrator_capabilities` before the first delegation, following the harness rules for reuse. Select an enabled Grok provider that supports cross-provider child tasks and the requested model. Use the returned provider instance ID and model ID. When no model was specified, use an available Grok default.
 
-- `target`: `{ providerInstanceId: "grok", model: "grok-4.7-build-fast" }`; `grok-4.7` when the worker must judge art direction itself across a series.
-- `role: "design"`, `title: "Images: <subject>"`, default shared isolation so files land in your checkout.
-- `mode: "wait"` when your next step needs the images; otherwise async, following the returned `next`.
-
-If `orchestrator_capabilities` lists no usable Grok provider, go to **Fallback**.
+Use `delegate_task` with the discovered target, role `design`, shared isolation and the brief. Use wait mode when blocked on the result. Follow the returned `next` if the worker is still running.
 
 ## Delegate headless
 
-Write the brief to a file, then run (PowerShell):
+Check `grok models` for sign-in and model availability. Use the signed-in default unless a specific available model was requested. For a self-contained brief file, run the following from PowerShell with absolute paths.
 
 ```powershell
-grok -p "Read and follow the image brief at <absolute brief path>." -m grok-4.7-build-fast --cwd "<project root>" --always-approve --output-format json
+grok --prompt-file "$briefPath" --cwd "$projectRoot" --output-format json
 ```
 
-The JSON `text` field holds the worker's report. Headless Grok carries `image_gen` and `image_edit` (verified on Grok CLI 1.0.77).
+For an explicitly selected model, add `-m "$model"`. Keep normal permission checks. Check the exit status and worker report. If permissions prevent a tool call, report the blocked step.
 
 ## Worker rules
 
-- Game art (sprites, sprite sheets, tilesets, UI, icons): read your bundled `game-assets` skill first.
-- Each call returns the saved image's absolute path inside the Grok session folder; copy it to the destination filename from the brief. Convert formats only when the brief asks.
-- Create original designs; existing characters, logos, and trademarked art stay out.
-- End with the report the brief asks for.
+- For game art, consult the bundled `game-assets` skill when available.
+- Before every `image_edit`, verify that each input is an existing, readable, nonempty file. Use the exact absolute path returned by a completed generation whenever possible.
+- If using a copy, finish the copy and verify the destination **in a separate tool turn before scheduling any edits**. Never submit a copy and its dependent calls in the same parallel batch. On failure, stop the dependent batch. Fix the path or copy first, without regenerating a good anchor.
+- Once the shared reference is ready, independent variants may run together. If an edit depends on another variant, repeat the check for that new reference.
+
+For example, with absolute paths in `$source` and `$destination` and an existing destination folder, this PowerShell step returns a reference only after a successful copy and read. Use a fresh destination for each output.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+[System.IO.File]::Copy($source, $destination, $false)
+$stream = [System.IO.File]::OpenRead($destination)
+try {
+    if ($stream.ReadByte() -lt 0) { throw 'Empty image reference' }
+} finally {
+    $stream.Dispose()
+}
+$destination
+```
 
 ## Inspect and deliver
 
-View every output file before using it. Done when each requested file exists at its destination and matches its spec. On a mismatch, send a corrective brief that passes the failed file to `image_edit` with the specific change. Tell the user the file paths, that Grok Imagine made them, and the call count.
-
-## Other routes
-
-Two undeployed skills reach OpenAI's GPT Image models. Read the chosen one's `SKILL.md` in its library folder and run its script from there:
-
-| The user says | Skill |
-|---|---|
-| OpenAI API directly, their OpenAI key, "pakai OpenAI langsung" | `openai-imagegen` at `~/.skills-manager/skills/openai-imagegen/` (GPT Image 2.6 Flare, OpenAI billing) |
-| OpenRouter | `openrouter-imagegen` at `~/.skills-manager/skills/openrouter-imagegen/` (OpenRouter credits) |
-| GPT Image, with neither provider named | ask once which bill it goes on, OpenAI or OpenRouter |
-
-When Grok is unavailable (no provider, auth error, Imagine quota), report it and offer both routes; switch only after the user picks one.
-
-`paper-poster-imagegen` still owns poster prompts; send its generation step here. If Grok garbles dense poster text, show the user and offer the GPT Image routes.
+Copy completed results to the requested filenames. Check the actual file format and convert when needed. Renaming a JPEG does not create a PNG. View every output and check it against the brief. For a correction, use the verified result as the edit reference and specify the change. Report the delivered paths, Grok Imagine attribution, call counts and any missing outputs.
