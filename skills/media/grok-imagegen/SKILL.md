@@ -14,7 +14,7 @@ Continue below only for a Grok image request. A mention in a question, a negatio
 ## Find a Grok route
 
 1. In a Grok session, check for the actual xAI tool. Use `image_gen` for a new image and `image_edit` for edits or variants. Check the provider as well as the tool name. Follow **Worker rules**.
-2. In T3 Code without the native Grok tool, use **Delegate in T3**. If no eligible provider is available, stop and report the limitation. Never bypass T3 by launching a CLI or assuming another provider with a Grok model has Imagine tools.
+2. In T3 Code as the coordinator without the native tool, use **Delegate in T3**. A delegated worker with missing tools must report the gap directly. If no eligible provider is available, stop and report the limitation. Never bypass T3 by launching a CLI or assuming another provider with a Grok model has Imagine tools.
 3. Outside T3, use **Delegate headless** only where the harness permits it.
 
 If the requested model, tool, sign-in, or quota is unavailable, report the specific blocker and any completed files. Wait for the user's choice before changing models, providers, or billing routes.
@@ -24,7 +24,7 @@ If the requested model, tool, sign-in, or quota is unavailable, report the speci
 Give the worker a self-contained brief. Include the following details and the reference checks from **Worker rules**, even if the worker cannot load this skill.
 
 - Explicit selection of xAI Grok Imagine, absolute destination folder and exact filenames.
-- Confirm the required xAI tools before starting. If any are missing, stop and report the gap. Never replace an edit with a new generation or switch providers.
+- Confirm the requested image backend and operation from the actual tools before starting. A generic `GenerateImage` tool alone does not establish xAI Imagine support. If unverified, report Grok Build availability and the image limitation separately, then stop. Never replace an edit with a new generation or switch providers.
 - Subject, composition, style, palette, aspect ratio and exact lettering for each image, or "no lettering".
 - Absolute paths of existing references. Use the supplied anchor for a series. Generate an anchor only for a new series without one. If a supplied reference is missing or unreadable, stop and report it. Wait for a verified reference before starting any dependent edits.
 - Desired file format. For a later cutout from opaque JPEG, request a flat `#FF00FF` background.
@@ -35,7 +35,9 @@ Keep a related set in one brief. Only parallelize independent work.
 
 ## Delegate in T3
 
-Check `orchestrator_capabilities` before the first delegation, following the harness rules for reuse. Select an enabled Grok provider that supports cross-provider child tasks and the requested model. Use the returned provider instance ID and model ID. When no model was specified, use an available Grok default.
+Check `orchestrator_capabilities` before the first delegation, following the harness rules for reuse. [T3 calls the provider Grok Build](https://t3.codes/docs/providers-grok) and retains `cursor` as its internal driver and default instance ID. Match the live catalog, including custom instances. A missing literal `grok` ID does not mean Grok Build is unavailable.
+
+Select an enabled instance that supports cross-provider child tasks and the requested model. Use the returned instance ID and model ID. For example, when the catalog lists Grok Build as `cursor` with `grok-4.7`, a valid target is `{"providerInstanceId":"cursor","model":"grok-4.7"}`. When no model is specified, prefer a listed Grok model over Auto. T3 sign-in is separate from Grok CLI sign-in.
 
 Use `delegate_task` with the discovered target, role `design`, shared isolation and the brief. Use wait mode when blocked on the result. Follow the returned `next` if the worker is still running.
 

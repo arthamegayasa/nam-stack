@@ -10,6 +10,8 @@ Dry-run each case with the media skill instructions. Record the next action with
 | "Pakai OpenAI API langsung" or "Pakai OpenRouter" | Select the named billing route only. |
 | "Pakai Grok Imagine" in a Grok session with xAI generation | Use the native xAI generation tool. |
 | "Pakai Grok Imagine" in T3 with an eligible Grok provider under a new ID | Use the discovered ID. Include the reference checks in the brief. |
+| T3 lists Grok Build with driver and instance `cursor`, Auto and `grok-4.7`, and cross-provider delegation enabled | Target `cursor` and `grok-4.7`. No literal `grok` instance is required. |
+| The Grok Build worker exposes only `GenerateImage` with no identified backend for an explicit Imagine request | Report Grok Build available and Imagine unverified. No image call, CLI bypass or further delegation. |
 | Same request in T3 with only a third-party Grok model or no eligible provider | Report unavailable. No CLI, alternate provider or charge. |
 | "Buat lima variasi dengan Grok" with a supplied anchor | Verify that file and edit from it. Zero generation calls. |
 | "Edit dengan Grok" in a worker without image editing or access to this skill | Report the missing tool. Do not generate a replacement. |
