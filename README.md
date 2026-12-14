@@ -10,7 +10,7 @@ editing. The three media skills below require an explicit choice or approval.
 
 | Skill | Category | Say | What it does |
 |---|---|---|---|
-| `grok-imagegen` | media | "pakai Grok Imagine" | Generates and edits images with xAI Grok Imagine. Requires a Grok session with the requested image tool. |
+| `grok-imagegen` | media | "pakai Grok Imagine" | Uses Grok Build or native xAI tools on request and checks Grok Build output for creation metadata. |
 | `openrouter-imagegen` | media | "pakai OpenRouter" | Generates images with GPT Image through the OpenRouter Images API, billed to OpenRouter credits. |
 | `openai-imagegen` | media | "pakai OpenAI langsung" | Generates and edits images with GPT Image 2.6 Flare through OpenAI's own Image API and `OPENAI_API_KEY`. |
 | `whats-next` | engineering | `/whats-next` | Scouts a repo for the five most valuable things to do next, ranked and evidence-backed. |
@@ -51,9 +51,9 @@ skills-manager-cli skills update <skill>   # or: --all
 
 ## Requirements
 
-- `grok-imagegen` requires native Grok Imagine tools. In T3 Code, delegation
-  requires an eligible Grok provider. Outside T3, a permitted headless run
-  requires a signed-in [Grok Build](https://x.ai/cli) CLI.
+- `grok-imagegen` supports Grok Build's `GenerateImage` in T3 Code and native
+  xAI image tools. Headless use outside T3 requires a signed-in [Grok CLI](https://x.ai/cli).
+  The optional local C2PA check uses `uv` and the script's pinned Python dependency.
 - `openrouter-imagegen`: Python 3.10+ and an `OPENROUTER_API_KEY`.
 - `openai-imagegen`: Python 3.10+ and an `OPENAI_API_KEY`; GPT Image models may
   require API Organization Verification on the OpenAI platform.
