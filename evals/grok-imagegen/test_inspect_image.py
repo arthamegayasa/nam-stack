@@ -31,11 +31,14 @@ class CreationEvidence(unittest.TestCase):
         self.assertFalse(result["signer_trusted"])
         self.assertEqual(result["created_by"], ["Grok Imagine"])
 
-    def test_incomplete_or_invalid_evidence(self):
+    def test_incomplete_evidence(self):
         self.assertFalse(summarize({})["integrity_valid"])
         self.checks["success"].pop()
         self.assertEqual(summarize(self.report)["created_by"], [])
+
+    def test_conflicting_validation_results(self):
         self.checks["failure"].append({"code": "assertion.dataHash.mismatch"})
+        self.assertEqual(summarize(self.report)["created_by"], [])
         self.assertFalse(summarize(self.report)["integrity_valid"])
 
     def test_editor_and_signer_do_not_identify_creator(self):

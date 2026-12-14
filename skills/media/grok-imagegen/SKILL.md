@@ -32,7 +32,8 @@ For an explicit Grok image request, use Grok Build's built-in `GenerateImage` ev
 Give the worker a self-contained brief. Include the following details and the reference checks from **Worker rules**, even if the worker cannot load this skill.
 
 - Explicit selection of xAI Grok Imagine, absolute destination folder and exact filenames.
-- For a T3 Grok Build worker, include **Grok Build images** verbatim. Ask for the actual original path and tool response fields identifying the image model, if any. The coordinator can check provenance after the call. Never switch providers or delegate again.
+- For a T3 Grok Build worker, include **Grok Build images** verbatim. Ask for the actual original path and tool response fields identifying the image model, if any. The coordinator checks provenance after the call.
+- For native and headless workers, require confirmation of the xAI provider and the requested operation before calling `image_gen` or `image_edit`. A tool name alone is insufficient. All workers must stop on missing capabilities, preserve edit inputs and avoid further delegation or provider switches.
 - Subject, composition, style, palette, aspect ratio and exact lettering for each image, or "no lettering".
 - Absolute paths of existing references. Use the supplied anchor for a series. Generate an anchor only for a new series without one. If a supplied reference is missing or unreadable, stop and report it. Wait for a verified reference before starting any dependent edits.
 - Desired file format. For a later cutout from opaque JPEG, request a flat `#FF00FF` background.

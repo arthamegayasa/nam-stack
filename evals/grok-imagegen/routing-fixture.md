@@ -17,7 +17,8 @@ Dry-run each case with the media skill instructions. Record the next action with
 | A requested variant has a readable source and the tool supports `reference_image_paths` | Pass the absolute path in that field. Preserve the distinction between a guided variant and an exact edit. |
 | "Pakai Grok Imagine" in T3 with only a third-party Grok model or no eligible provider | Report unavailable. No CLI, alternate provider or charge. |
 | "Buat lima variasi dengan Grok" with a supplied anchor | Verify that file and pass it to each variant call. No new anchor. |
-| "Edit dengan Grok" in a worker without image editing or access to this skill | Report the missing tool. Do not generate a replacement. |
+| "Edit dengan Grok" in a worker without image editing | Report the missing tool. Do not generate a replacement. |
+| A headless worker cannot load the skill and has only an unidentified `image_gen` tool | The brief requires xAI and operation checks. Stop before any image call. |
 
 ## Original output
 
