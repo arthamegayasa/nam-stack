@@ -1,15 +1,15 @@
 ---
 name: openai-imagegen
-description: Generate or edit images with GPT Image 2.6 Flare through OpenAI's own Image API, billed to the user's OPENAI_API_KEY with no OpenRouter in between. Use when the user asks for the OpenAI API directly ("pakai OpenAI langsung", "API OpenAI", "key OpenAI saya"), or picks it as the fallback when Grok Imagine (grok-imagegen) is unavailable.
+description: Generate or edit images with GPT Image 2.6 Flare through OpenAI's own Image API, billed to the user's OPENAI_API_KEY with no OpenRouter in between. Use when the user asks for the OpenAI API directly ("pakai OpenAI langsung", "API OpenAI", "key OpenAI saya"), or explicitly approves this billing route as a fallback.
 ---
 
 # OpenAI ImageGen
 
-One of two fallback routes behind `grok-imagegen`. This one calls OpenAI directly, so usage lands on the user's OpenAI bill; `openrouter-imagegen` reaches the same model family through OpenRouter credits.
+Built-in OpenAI ImageGen (`imagegen`) is the default. Use this skill only for an explicitly requested or approved direct API call billed to the user's OpenAI account.
 
 - Default model: `gpt-image-2.6-flare` (speed tier). Use `gpt-image-2.6-sunburst` when the user wants maximum detail, layout, or edit accuracy.
 - Automatic fallback when the model is unavailable (404) or OpenAI has a server fault (5xx): one retry on `gpt-image-2.5-flare`, without `complexity`. Every other error stops the run; report which model succeeded.
-- Script: `scripts/openai_image.py`, Python 3.10+, stdlib only. With Skills Manager the skill stays undeployed, so the folder is `~/.skills-manager/skills/openai-imagegen`.
+- Script: `scripts/openai_image.py`, Python 3.10+, stdlib only. The Skills Manager library path is `~/.skills-manager/skills/openai-imagegen`.
 
 ## Key
 

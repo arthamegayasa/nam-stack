@@ -1,23 +1,22 @@
 ---
 name: openrouter-imagegen
-description: Generate or edit images with OpenAI's newest GPT Image model via the OpenRouter Images API, billed to OpenRouter credits. Use when the user asks for OpenRouter by name, or picks it as the fallback when Grok Imagine (grok-imagegen) is unavailable.
+description: Generate or edit images with OpenAI's newest GPT Image model via the OpenRouter Images API, billed to OpenRouter credits. Use when the user asks for OpenRouter by name, or explicitly approves this billing route as a fallback.
 ---
 
 # OpenRouter ImageGen
 
 ## Purpose
 
-A fallback image route. `grok-imagegen` is the default; this skill sends
-image generation through OpenRouter's dedicated Images API to OpenAI's newest
-GPT Image model. When the user wants OpenAI's own API and key instead, use
+Built-in OpenAI ImageGen (`imagegen`) is the default. Use this skill only
+when the user selects or approves OpenRouter billing. When the user wants OpenAI's own API and key instead, use
 `openai-imagegen`.
 
 - Endpoint: `POST https://openrouter.ai/api/v1/images`
 - Default model: `openai/gpt-image-2.5-sunburst` (precision tier)
 - Speed tier: `openai/gpt-image-2.5-flare`
 - Fallbacks (automatic): `openai/gpt-image-2`, then `openai/gpt-image-1`
-- Script: `scripts/openrouter_image.py` inside this skill's folder. With Skills
-  Manager the skill stays undeployed, so the folder is
+- Script: `scripts/openrouter_image.py` inside this skill's folder. The Skills
+  Manager library path is
   `~/.skills-manager/skills/openrouter-imagegen`.
 
 The script resolves `--model auto` to the newest `openai/gpt-image-*` model that
@@ -75,7 +74,7 @@ result to the user with the Read tool or SendUserFile so they can see it.
 
 - Write the prompt as a structured spec: subject, composition, style, palette, typography, text that must appear (quoted exactly), and an explicit avoid list.
 - Long prompts belong in a file passed with `--prompt-file`, not on the command line.
-- For posters and layouts, `paper-poster-imagegen` owns the prompt template; its generation step goes to `grok-imagegen` unless the user picked OpenRouter.
+- For posters and layouts, `paper-poster-imagegen` owns the prompt template. The same provider selection rules apply.
 - For edits, pass the existing image with `--ref` and describe only the change.
 - Pick aspect ratio from the deliverable: `2:3` for A0/A1 portrait posters, `3:2` for landscape posters, `16:9` for slides and thumbnails, `1:1` for icons and avatars.
 - Use `--quality high` by default. Use `xhigh` or `max` only when the user asks for maximum fidelity, since cost rises with output tokens.
