@@ -24,8 +24,9 @@ If the requested model, tool, sign-in, or quota is unavailable, report the speci
 Give the worker a self-contained brief. Include the following details and the reference checks from **Worker rules**, even if the worker cannot load this skill.
 
 - Explicit selection of xAI Grok Imagine, absolute destination folder and exact filenames.
+- Confirm the required xAI tools before starting. If any are missing, stop and report the gap. Never replace an edit with a new generation or switch providers.
 - Subject, composition, style, palette, aspect ratio and exact lettering for each image, or "no lettering".
-- Absolute paths of existing references. For a series, generate one anchor first. Wait for a verified reference before starting any dependent edits.
+- Absolute paths of existing references. Use the supplied anchor for a series. Generate an anchor only for a new series without one. If a supplied reference is missing or unreadable, stop and report it. Wait for a verified reference before starting any dependent edits.
 - Desired file format. For a later cutout from opaque JPEG, request a flat `#FF00FF` background.
 - Scope limited to the requested images. Leave code, git and unrelated files untouched.
 - Report each file as `absolute path | tool | prompt | references` and give total call counts by tool, including failures.
@@ -34,7 +35,7 @@ Keep a related set in one brief. Only parallelize independent work.
 
 ## Delegate in T3
 
-Check `orchestrator_capabilities` before the first delegation, following the harness rules for reuse. Select an enabled Grok provider that supports cross-provider child tasks and the requested model. Use the returned provider instance ID and model ID. When no model was specified, use an available Grok default. Have the worker confirm the required Imagine tool before doing any work and report a missing tool without substitution.
+Check `orchestrator_capabilities` before the first delegation, following the harness rules for reuse. Select an enabled Grok provider that supports cross-provider child tasks and the requested model. Use the returned provider instance ID and model ID. When no model was specified, use an available Grok default.
 
 Use `delegate_task` with the discovered target, role `design`, shared isolation and the brief. Use wait mode when blocked on the result. Follow the returned `next` if the worker is still running.
 
