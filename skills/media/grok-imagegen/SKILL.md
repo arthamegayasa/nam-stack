@@ -24,7 +24,7 @@ If the requested model, tool, sign-in, or quota is unavailable, report the speci
 Give the worker a self-contained brief. Include the following details and the reference checks from **Worker rules**, even if the worker cannot load this skill.
 
 - Explicit selection of xAI Grok Imagine, absolute destination folder and exact filenames.
-- Confirm the requested image backend and operation from the actual tools before starting. A generic `GenerateImage` tool alone does not establish xAI Imagine support. If unverified, report Grok Build availability and the image limitation separately, then stop. Never replace an edit with a new generation or switch providers.
+- Confirm the requested image backend and operation from the actual tools before starting. A generic `GenerateImage` tool alone does not establish xAI Imagine support. If unverified, report the image limitation and stop. In T3, distinguish it from Grok Build availability. Never replace an edit with a new generation or switch providers.
 - Subject, composition, style, palette, aspect ratio and exact lettering for each image, or "no lettering".
 - Absolute paths of existing references. Use the supplied anchor for a series. Generate an anchor only for a new series without one. If a supplied reference is missing or unreadable, stop and report it. Wait for a verified reference before starting any dependent edits.
 - Desired file format. For a later cutout from opaque JPEG, request a flat `#FF00FF` background.
